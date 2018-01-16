@@ -259,3 +259,15 @@ for TARGET in $XX_TARGETS; do
     ) 2>&1 | tee "$XX_BUILDDIR/$TARGET.log"
 done
 ```
+
+## The lost `DEBUG` macro
+
+```c
+#define DEBUG(fmt, ...) \
+	{ \
+		char _buf[256]; \
+		int _n = snprintf(_buf, sizeof(_buf), fmt, ##__VA_ARGS__); \
+		if (_n > 0) \
+			(void) __SYSCALL3(SYS_KIO, KIO_WRITE, (sysarg_t) _buf, str_size(_buf)); \
+	}
+```
